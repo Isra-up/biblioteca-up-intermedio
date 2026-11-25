@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+
+# Base de datos de desarrollo: se crea con `npm run migrar`. La verdad del esquema está en migraciones/
+datos/*.db
+datos/*.db-*
+
+# Configuración personal de Claude Code
+CLAUDE.local.md
+.claude/settings.local.json

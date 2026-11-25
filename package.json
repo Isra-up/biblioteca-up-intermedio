@@ -1,0 +1,18 @@
+{
+  "name": "biblioteca-up-intermedio",
+  "version": "0.1.0",
+  "description": "Gestor de libros y préstamos con SQLite para el taller intermedio Claude Code + Git de UP Phygital Lab",
+  "type": "module",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\"",
+    "migrar": "node --disable-warning=ExperimentalWarning scripts/migrar.js",
+    "sql": "node --disable-warning=ExperimentalWarning scripts/sql.js",
+    "db:reiniciar": "node --disable-warning=ExperimentalWarning scripts/reiniciar-bd.js",
+    "start": "node --disable-warning=ExperimentalWarning src/cli.js listar",
+    "cli": "node --disable-warning=ExperimentalWarning src/cli.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT"
+}
