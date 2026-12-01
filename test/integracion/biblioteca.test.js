@@ -24,6 +24,14 @@ test('busca libros por título', () => {
   assert.equal(resultado[0].autor, 'Juan Rulfo');
 });
 
+test('la búsqueda por título ignora mayúsculas y acentos', () => {
+  for (const texto of ['pedro', 'PARAMO']) {
+    const resultado = biblioteca.buscarPorTitulo(texto);
+    assert.equal(resultado.length, 1, `"${texto}" debe encontrar un libro`);
+    assert.equal(resultado[0].titulo, 'Pedro Páramo');
+  }
+});
+
 test('un libro prestado deja de estar disponible', () => {
   const total = biblioteca.disponibles().length;
   biblioteca.prestar('9786070000027', 'ana@up.edu.mx');
