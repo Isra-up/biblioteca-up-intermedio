@@ -31,7 +31,7 @@ export class Biblioteca {
   }
 
   buscarPorTitulo(texto) {
-    return this.listar().filter((libro) => libro.titulo.includes(texto));
+    return this.repo.buscarPorTitulo(texto);
   }
 
   obtener(isbn) {

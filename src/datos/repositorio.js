@@ -16,6 +16,19 @@ const aPrestamo = (fila) => ({
   devuelto: fila.devuelto === 1,
 });
 
+// SQLite compara sin distinguir mayúsculas solo en ASCII y no sabe quitar acentos,
+// así que se pliegan a mano las letras acentuadas del español dentro de la consulta.
+const PLEGADO_ACENTOS = [
+  ['á', 'a'], ['é', 'e'], ['í', 'i'], ['ó', 'o'], ['ú', 'u'], ['ü', 'u'], ['ñ', 'n'],
+  ['Á', 'A'], ['É', 'E'], ['Í', 'I'], ['Ó', 'O'], ['Ú', 'U'], ['Ü', 'U'], ['Ñ', 'N'],
+];
+
+/** Expresión SQL de una columna sin acentos. Solo recibe nombres de columna del código, nunca entrada del usuario. */
+const sqlSinAcentos = (columna) =>
+  PLEGADO_ACENTOS.reduce((expresion, [con, sin]) => `REPLACE(${expresion}, '${con}', '${sin}')`, columna);
+
+const sinAcentos = (texto) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
 export function crearRepositorio(db) {
   return {
     listarLibros() {
@@ -24,6 +37,13 @@ export function crearRepositorio(db) {
     buscarLibro(isbn) {
       const fila = db.prepare('SELECT * FROM libros WHERE isbn = ?').get(isbn);
       return fila ? aLibro(fila) : undefined;
+    },
+    buscarPorTitulo(texto) {
+      // %, _ y \ del texto buscado se escapan para que no actúen como comodines de LIKE.
+      const patron = `%${sinAcentos(texto).replace(/[\\%_]/g, '\\$&')}%`;
+      return db.prepare(
+        `SELECT * FROM libros WHERE ${sqlSinAcentos('titulo')} LIKE ? ESCAPE '\\' ORDER BY titulo`,
+      ).all(patron).map(aLibro);
     },
     buscarPorAutor(texto) {
       return db.prepare('SELECT * FROM libros WHERE autor LIKE ? ORDER BY titulo').all(`%${texto}%`).map(aLibro);
